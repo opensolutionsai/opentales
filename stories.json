@@ -1,0 +1,78 @@
+[
+    {
+        "id": "story-1",
+        "title": "The Midnight Chronicles",
+        "author": "Alex Weaver",
+        "language": "English",
+        "cover": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&q=80&w=800",
+        "summary": "A detective discovers a hidden world beneath the city streets.",
+        "tags": [
+            "Mystery",
+            "Sci-Fi"
+        ],
+        "date": "2025-11-28",
+        "parts": [
+            {
+                "title": "Part 1: The Signal",
+                "audio": "1.wav",
+                "content": [
+                    {
+                        "type": "text",
+                        "value": "The rain hadn't stopped for three days. It drummed against the window of my office, a relentless rhythm that matched the pounding in my head."
+                    },
+                    {
+                        "type": "image",
+                        "value": "screen.png"
+                    },
+                    {
+                        "type": "text",
+                        "value": "I picked up the phone. The voice on the other end was distorted, but the message was clear: 'They found it.'"
+                    }
+                ]
+            },
+            {
+                "title": "Part 2: The Underground",
+                "content": [
+                    {
+                        "type": "text",
+                        "value": "I descended into the subway tunnels, the air growing colder with every step."
+                    }
+                ]
+            },
+            {
+                "title": "Part 3: The Secret Archives (Premium)",
+                "requiresAuth": true,
+                "content": [
+                    {
+                        "type": "text",
+                        "value": "This content is top secret. Only authorized agents (logged-in users) can read this section about the hidden underground city."
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "id": "story-2",
+        "title": "El Jardín Olvidado",
+        "author": "Maria Garcia",
+        "language": "Spanish",
+        "cover": "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&q=80&w=800",
+        "summary": "Un secreto familiar escondido entre las flores.",
+        "tags": [
+            "Drama",
+            "Romance"
+        ],
+        "date": "2025-11-27",
+        "parts": [
+            {
+                "title": "Capítulo 1",
+                "content": [
+                    {
+                        "type": "text",
+                        "value": "Las rosas estaban marchitas, pero el aroma aún persistía en el aire."
+                    }
+                ]
+            }
+        ]
+    }
+]

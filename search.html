@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search - StoryVerse</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <header class="app-header glass">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">StoryVerse.</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="nav-link">Discover</a></li>
+                    <li><a href="search.html" class="nav-link active">Search</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <a href="index.html" class="btn-icon">
+                    <i class="fas fa-times"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: 120px;">
+        <div style="max-width: 600px; margin: 0 auto 4rem;">
+            <div style="position: relative;">
+                <i class="fas fa-search"
+                    style="position: absolute; left: 1.5rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                <input type="text" id="search-input" placeholder="Search stories, authors, tags..."
+                    style="width: 100%; padding: 1.25rem 1.25rem 1.25rem 3.5rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 100px; color: var(--text-primary); font-size: 1.125rem; outline: none; box-shadow: var(--shadow-md);">
+            </div>
+        </div>
+
+        <div id="results-grid" class="stories-grid">
+            <!-- Results -->
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const searchInput = document.getElementById('search-input');
+            const resultsGrid = document.getElementById('results-grid');
+            let stories = [];
+
+            try {
+                const response = await fetch('stories.json');
+                stories = await response.json();
+                renderGrid(stories); // Show all initially
+            } catch (error) {
+                console.error(error);
+            }
+
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                const filtered = stories.filter(story =>
+                    story.title.toLowerCase().includes(query) ||
+                    story.author.toLowerCase().includes(query) ||
+                    (story.tags && story.tags.some(tag => tag.toLowerCase().includes(query)))
+                );
+                renderGrid(filtered);
+            });
+
+            function renderGrid(list) {
+                resultsGrid.innerHTML = '';
+                if (list.length === 0) {
+                    resultsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 4rem;">No stories found matching your search.</div>';
+                    return;
+                }
+
+                list.forEach((story, index) => {
+                    const article = document.createElement('article');
+                    article.className = 'story-card animate-in';
+                    article.style.animationDelay = `${index * 0.05}s`;
+
+                    article.innerHTML = `
+                        <div class="card-image-wrapper">
+                            <img src="${story.cover}" alt="${story.title}" class="card-image" loading="lazy">
+                        </div>
+                        <div class="card-content">
+                            <div class="card-meta">
+                                <span>${story.author}</span>
+                                <span>${story.language}</span>
+                            </div>
+                            <h3 class="card-title">${story.title}</h3>
+                            <p class="card-excerpt">${story.summary}</p>
+                            <div class="card-footer">
+                                <a href="story.html?id=${story.id}" class="btn btn-secondary" style="width: 100%;">Read Story</a>
+                            </div>
+                        </div>
+                    `;
+                    resultsGrid.appendChild(article);
+                });
+            }
+
+            // Auto-focus search
+            searchInput.focus();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryVerse - Discover Daily Stories</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Auth -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="auth.js"></script>
+</head>
+
+<body>
+    <header class="app-header glass">
+        <div class="container header-inner">
+            <a href="index.html" class="logo">StoryVerse.</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="nav-link active">Discover</a></li>
+                    <li><a href="search.html" class="nav-link">Search</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <button class="btn-icon" id="theme-toggle" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <a href="search.html" class="btn-icon">
+                    <i class="fas fa-search"></i>
+                </a>
+                <div id="auth-action">
+                    <a href="login.html" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Sign
+                        In</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="container hero-section">
+            <div id="hero-container" class="animate-in">
+                <!-- Hero content injected via JS -->
+                <div class="hero-card skeleton">
+                    <div class="hero-image-wrapper" style="background: var(--bg-card);"></div>
+                    <div class="hero-content">
+                        <div style="height: 20px; width: 100px; background: var(--border-color); margin-bottom: 1rem;">
+                        </div>
+                        <div style="height: 40px; width: 80%; background: var(--border-color); margin-bottom: 1rem;">
+                        </div>
+                        <div style="height: 20px; width: 100%; background: var(--border-color); margin-bottom: 2rem;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Continue Reading -->
+        <section id="continue-section" class="container" style="display: none; margin-bottom: 3rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 700;">Continue Reading</h2>
+            </div>
+            <div id="continue-grid" class="stories-grid"></div>
+        </section>
+
+        <!-- Latest Stories -->
+        <section class="container">
+            <div class="filter-bar">
+                <button class="filter-chip active" data-filter="all">All Stories</button>
+                <button class="filter-chip" data-filter="Mystery">Mystery</button>
+                <button class="filter-chip" data-filter="Sci-Fi">Sci-Fi</button>
+                <button class="filter-chip" data-filter="Romance">Romance</button>
+                <button class="filter-chip" data-filter="Fantasy">Fantasy</button>
+            </div>
+
+            <div id="stories-grid" class="stories-grid">
+                <!-- Stories injected here -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const heroContainer = document.getElementById('hero-container');
+            const storiesGrid = document.getElementById('stories-grid');
+            const continueSection = document.getElementById('continue-section');
+            const continueGrid = document.getElementById('continue-grid');
+            const themeToggle = document.getElementById('theme-toggle');
+
+            // Theme Handling
+            let currentTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            updateThemeIcon(currentTheme);
+
+            themeToggle.addEventListener('click', () => {
+                currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                localStorage.setItem('theme', currentTheme);
+                updateThemeIcon(currentTheme);
+            });
+
+            function updateThemeIcon(theme) {
+                const icon = themeToggle.querySelector('i');
+                icon.className = theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+            }
+
+            // Fetch Data
+            let stories = [];
+            try {
+                const response = await fetch('stories.json');
+                stories = await response.json();
+            } catch (error) {
+                console.error('Failed to load stories', error);
+                return;
+            }
+
+            if (stories.length === 0) return;
+
+            // Render Hero (First Story)
+            const heroStory = stories[0];
+            renderHero(heroStory);
+
+            // Render Grid (All Stories)
+            renderGrid(stories);
+
+            // Render Continue Reading
+            const progress = JSON.parse(localStorage.getItem('storyProgress')) || {};
+            const continueIds = Object.keys(progress);
+            if (continueIds.length > 0) {
+                const continueStories = stories.filter(s => continueIds.includes(s.id));
+                if (continueStories.length > 0) {
+                    continueSection.style.display = 'block';
+                    continueStories.forEach(story => {
+                        const card = createCard(story, true);
+                        continueGrid.appendChild(card);
+                    });
+                }
+            }
+
+            // Filtering
+            const filterChips = document.querySelectorAll('.filter-chip');
+            filterChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    filterChips.forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                    const filter = chip.dataset.filter;
+
+                    if (filter === 'all') {
+                        renderGrid(stories);
+                    } else {
+                        const filtered = stories.filter(s => s.tags && s.tags.includes(filter));
+                        renderGrid(filtered);
+                    }
+                });
+            });
+
+            function renderHero(story) {
+                heroContainer.innerHTML = `
+                    <div class="hero-card">
+                        <div class="hero-image-wrapper">
+                            <img src="${story.cover}" alt="${story.title}" class="hero-image">
+                        </div>
+                        <div class="hero-content">
+                            <span class="hero-tag">${story.tags ? story.tags[0] : 'Featured'}</span>
+                            <h1 class="hero-title">${story.title}</h1>
+                            <p class="hero-excerpt">${story.summary}</p>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <a href="story.html?id=${story.id}" class="btn btn-primary">
+                                    <i class="fas fa-book-open"></i> Read Now
+                                </a>
+                                <span style="color: var(--text-muted); font-size: 0.9rem;">
+                                    <i class="far fa-clock"></i> 5 min read
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderGrid(list) {
+                storiesGrid.innerHTML = '';
+                list.forEach((story, index) => {
+                    storiesGrid.appendChild(createCard(story));
+                });
+            }
+
+            function createCard(story, isContinue = false) {
+                const article = document.createElement('article');
+                article.className = 'story-card animate-in';
+                article.style.animationDelay = `${Math.random() * 0.5}s`;
+
+                const btnText = isContinue ? 'Continue' : 'Read Story';
+                const btnIcon = isContinue ? 'fa-play' : 'fa-arrow-right';
+
+                article.innerHTML = `
+                    <div class="card-image-wrapper">
+                        <img src="${story.cover}" alt="${story.title}" class="card-image" loading="lazy">
+                    </div>
+                    <div class="card-content">
+                        <div class="card-meta">
+                            <span>${story.author}</span>
+                            <span>${story.date}</span>
+                        </div>
+                        <h3 class="card-title">${story.title}</h3>
+                        <p class="card-excerpt">${story.summary}</p>
+                        <div class="card-footer">
+                            <div class="read-time">
+                                <i class="far fa-clock"></i> 5 min
+                            </div>
+                            <a href="story.html?id=${story.id}" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                ${btnText} <i class="fas ${btnIcon}"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+                return article;
+            }
+
+            // Auth State
+            const user = Auth.checkAuth();
+            const authAction = document.getElementById('auth-action');
+            if (user) {
+                authAction.innerHTML = `
+                    <button id="logout-btn" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        <i class="fas fa-user-circle"></i> ${user.name}
+                    </button>
+                `;
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                    if (confirm('Log out?')) Auth.logout();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
